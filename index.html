@@ -1,67 +1,156 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aasu Video Editor</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AASU VIDEO EDITOR PRO</title>
 <style>
-body{margin:0;background:#101522;color:white;font-family:Arial;text-align:center;padding:18px}
-h1{color:#42d9ff}
-.box{background:#202b40;padding:16px;border-radius:14px;margin:14px 0}
-video{width:100%;max-height:300px;background:#000;border-radius:12px}
-button{background:#08a9d5;color:white;border:0;padding:12px;border-radius:9px;margin:6px}
-input,select{padding:10px;margin:8px;max-width:90%}
-label{display:block;margin:12px}
+*{box-sizing:border-box}
+body{margin:0;background:#10121b;color:white;font-family:Arial}
+header{background:#20243a;padding:18px;text-align:center}
+header h2{margin:0;color:#00e5ff}
+main{padding:15px;max-width:700px;margin:auto}
+.panel{background:#20243a;padding:15px;border-radius:12px;margin-bottom:15px}
+button,.btn{background:#00c9e8;color:#07121b;border:0;padding:12px;border-radius:8px;font-weight:bold;margin:4px}
+input,select{width:100%;padding:12px;margin:7px 0;background:#30364d;color:white;border:1px solid #555;border-radius:7px}
+video{width:100%;background:#000;border-radius:10px;margin-top:10px}
+h3{color:#00e5ff}
+label{display:block;margin-top:12px}
 </style>
 </head>
 <body>
-<h1>🎬 Aasu Video Editor</h1>
-<p>अपना वीडियो एडिट करें</p>
-<div class="box">
-<input type="file" id="file" accept="video/*">
-<video id="video" controls playsinline></video>
+<header>
+<h2>🎬 AASU VIDEO EDITOR PRO</h2>
+<p>Professional Video Editing Studio</p>
+</header>
+
+<main>
+<div class="panel">
+<h3>📁 Import Video</h3>
+<input type="file" id="videoFile" accept="video/*">
+<video id="preview" controls></video>
 </div>
-<div class="box">
-<h3>✂️ Trim Preview</h3>
-<label>शुरुआत (सेकंड)<input type="number" id="start" value="0" min="0"></label>
-<label>अंत (सेकंड)<input type="number" id="end" value="10" min="0"></label>
-<button onclick="trim()">Trim Preview</button>
-</div>
-<div class="box">
-<h3>📝 Text जोड़ें</h3>
-<input id="caption" placeholder="अपना टेक्स्ट लिखें">
+
+<div class="panel">
+<h3>✍️ Add Text</h3>
+<input id="caption" placeholder="Enter your text">
+<select id="font">
+<option>Arial</option>
+<option>Georgia</option>
+<option>Impact</option>
+<option>Verdana</option>
+<option>Courier New</option>
+<option>Times New Roman</option>
+<option>Trebuchet MS</option>
+<option>Comic Sans MS</option>
+</select>
+<input type="color" id="textColor" value="#ffffff">
+<label>Text Size</label>
+<input type="range" id="textSize" min="15" max="80" value="35">
 <button onclick="addText()">Add Text</button>
-<p id="output"></p>
+<h3 id="textPreview"></h3>
 </div>
-<div class="box">
+
+<div class="panel">
 <h3>🎨 Video Effects</h3>
-<select id="effect" onchange="video.style.filter=this.value">
+<select id="effect">
 <option value="none">Normal</option>
-<option value="brightness(1.3)">Bright</option>
-<option value="contrast(1.5)">Contrast</option>
 <option value="grayscale(1)">Black & White</option>
 <option value="sepia(1)">Vintage</option>
+<option value="contrast(1.5)">Contrast</option>
+<option value="brightness(1.3)">Bright</option>
+<option value="saturate(2)">Vibrant</option>
+<option value="blur(1px)">Soft Blur</option>
+<option value="hue-rotate(90deg)">Color Shift</option>
 </select>
+<button onclick="applyEffect()">Apply Effect</button>
 </div>
-<p>Made with ❤️ Aasu Video Editor</p>
+
+<div class="panel">
+<h3>🎚️ Color Grading</h3>
+<label>Brightness</label>
+<input type="range" id="brightness" min="50" max="200" value="100">
+<label>Contrast</label>
+<input type="range" id="contrast" min="50" max="200" value="100">
+<label>Saturation</label>
+<input type="range" id="saturation" min="0" max="250" value="100">
+<button onclick="grade()">Apply Color Grading</button>
+</div>
+
+<div class="panel">
+<h3>✂️ Video Tools</h3>
+<label>Start Time (seconds)</label>
+<input type="number" id="start" value="0" min="0">
+<label>Playback Speed</label>
+<select id="speed">
+<option value="0.5">0.5x</option>
+<option value="1" selected>1x Normal</option>
+<option value="1.5">1.5x</option>
+<option value="2">2x</option>
+</select>
+<button onclick="setSpeed()">Apply Speed</button>
+</div>
+
+<div class="panel">
+<h3>💾 Export</h3>
+<p>Preview and basic editing controls are ready.</p>
+<button onclick="downloadVideo()">Download Original Video</button>
+<button onclick="resetEditor()">Reset Editor</button>
+<p id="status"></p>
+</div>
+</main>
+
 <script>
-const video=document.getElementById('video');
-document.getElementById('file').onchange=e=>{
-const f=e.target.files[0];
-if(f)video.src=URL.createObjectURL(f);
-};
-function trim(){
-const s=Number(document.getElementById('start').value);
-const e=Number(document.getElementById('end').value);
-if(e<=s||e>video.duration){alert('सही शुरुआत और अंत का समय डालें');return;}
-video.currentTime=s;
-video.play();
-video.ontimeupdate=()=>{
-if(video.currentTime>=e){video.pause();video.ontimeupdate=null;}
-};
+const video=document.getElementById("preview");
+const fileInput=document.getElementById("videoFile");
+
+fileInput.addEventListener("change",function(){
+if(this.files[0]){
+video.src=URL.createObjectURL(this.files[0]);
+document.getElementById("status").textContent="Video loaded!";
 }
+});
+
 function addText(){
-document.getElementById('output').textContent=document.getElementById('caption').value;
+const t=document.getElementById("textPreview");
+t.textContent=document.getElementById("caption").value;
+t.style.color=document.getElementById("textColor").value;
+t.style.fontFamily=document.getElementById("font").value;
+t.style.fontSize=document.getElementById("textSize").value+"px";
+}
+
+function applyEffect(){
+video.style.filter=document.getElementById("effect").value;
+}
+
+function grade(){
+video.style.filter=
+"brightness("+brightness.value+"%) "+
+"contrast("+contrast.value+"%) "+
+"saturate("+saturation.value+"%)";
+}
+
+function setSpeed(){
+video.playbackRate=Number(document.getElementById("speed").value);
+}
+
+function downloadVideo(){
+if(!fileInput.files[0]){
+alert("Please import a video first");
+return;
+}
+const a=document.createElement("a");
+a.href=URL.createObjectURL(fileInput.files[0]);
+a.download="AASU_VIDEO.mp4";
+a.click();
+}
+
+function resetEditor(){
+video.style.filter="none";
+video.playbackRate=1;
+document.getElementById("caption").value="";
+document.getElementById("textPreview").textContent="";
+document.getElementById("status").textContent="Editor reset";
 }
 </script>
 </body>
