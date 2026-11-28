@@ -1,304 +1,254 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>AASU VIDEO EDITOR PRO</title>
-
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;background:#101116;color:white;
- font-family:Arial,sans-serif
-}
-header{
- background:#191b24;padding:16px;
- text-align:center;border-bottom:2px solid #7357ff
-}
-header h2{margin:0;color:#a994ff}
-header p{margin:6px 0 0;color:#aaa;font-size:12px}
-.container{padding:12px;max-width:900px;margin:auto}
-.menu{
- background:#1c1e28;border-radius:12px;
- padding:10px;margin-bottom:12px
-}
-.menu-row{
- display:flex;align-items:center;
- justify-content:space-between;
- padding:12px;border-bottom:1px solid #343642
-}
-.menu-row:last-child{border:0}
-.menu-row span{font-weight:bold}
-button{
- background:#7357ff;color:white;border:0;
- padding:10px 15px;border-radius:7px;
- font-weight:bold;cursor:pointer
-}
-button:active{opacity:.7}
-.preview{
- background:#050505;border-radius:12px;
- min-height:210px;display:flex;
- align-items:center;justify-content:center;
- position:relative;overflow:hidden
-}
-video{width:100%;max-height:420px}
-#textPreview{
- position:absolute;top:45%;left:0;width:100%;
- text-align:center;font-size:25px;
- font-weight:bold;color:white;
- text-shadow:2px 2px 4px black;
- pointer-events:none
-}
-h3{color:#a994ff;margin:16px 0 9px}
-.panel{
- background:#1c1e28;padding:12px;
- border-radius:12px;margin-top:12px
-}
-.track{
- display:flex;align-items:center;
- gap:8px;margin:8px 0;
- background:#292c38;padding:10px;
- border-radius:7px;min-height:48px
-}
-.track-name{width:75px;font-size:12px;font-weight:bold}
-.track-line{
- flex:1;min-height:27px;
- border:1px dashed #666;border-radius:5px;
- padding:5px;color:#bbb;font-size:12px
-}
-input,select{
- background:#292c38;color:white;
- border:1px solid #555;padding:10px;
- border-radius:7px;max-width:100%
-}
+body{margin:0;background:#101114;color:white;font-family:Arial}
+header{height:55px;background:#191a20;display:flex;align-items:center;justify-content:space-between;padding:0 14px}
+.logo{color:#a58aff;font-weight:bold}
+button{background:#292a32;color:white;border:1px solid #555;border-radius:7px;padding:10px 14px}
+.export{background:#7357ff;border:0}
+main{max-width:850px;margin:auto;padding:12px}
+.preview{background:#050505;height:260px;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+video{max-width:100%;max-height:100%}
+.placeholder{color:#aaa;text-align:center}
+.controls{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:12px 0}
+.timeline,.panel{background:#1b1c23;border-radius:10px;padding:12px;margin-top:12px}
+h3{font-size:15px;color:#b49aff;margin:5px 0 13px}
+.track{display:flex;align-items:center;gap:8px;margin:10px 0}
+.trackname{width:65px;font-size:11px;color:#aaa}
+.trackline{flex:1;min-height:40px;background:#292a32;border-radius:6px;padding:5px;display:flex;align-items:center;overflow:hidden}
+.clip{background:#376b83;border:1px solid #61c9ed;border-radius:5px;padding:8px;font-size:12px;white-space:nowrap}
+.toolbar{display:flex;gap:8px;overflow-x:auto;padding:14px 0}
+.tool{min-width:75px;text-align:center;background:#202129;padding:12px 7px;border-radius:8px;font-size:12px}
+.tool b{display:block;font-size:22px;margin-bottom:6px}
+input[type=number],input[type=text]{background:#292a32;color:white;padding:9px;border:1px solid #555;border-radius:6px}
 input[type=range]{width:100%}
-.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+label{font-size:12px;color:#bbb}
 .small{font-size:12px;color:#aaa}
-footer{text-align:center;color:#888;padding:20px;font-size:12px}
 </style>
 </head>
-
 <body>
-
 <header>
-<h2> AASU VIDEO EDITOR PRO </h2>
-<p>Mobile & Desktop Video Editing Studio</p>
+<div class="logo">AASU EDITOR PRO</div>
+<button class="export" onclick="downloadOriginal()">Export Original</button>
 </header>
+<main>
 
-<div class="container">
-
-<div class="menu">
- <div class="menu-row">
-  <span>📁 MEDIA</span>
-  <button onclick="document.getElementById('videoFile').click()">＋ Add</button>
- </div>
- <div class="menu-row">
-  <span>🧩 LAYER</span>
-  <button onclick="addLayer()">＋ Add</button>
- </div>
- <div class="menu-row">
-  <span>🎵 AUDIO</span>
-  <button onclick="document.getElementById('audioFile').click()">＋ Add</button>
- </div>
- <div class="menu-row">
-  <span>🎙️ VOICE</span>
-  <button onclick="document.getElementById('audioFile').click()">＋ Add</button>
- </div>
- <div class="menu-row">
-  <span>🔤 TEXT</span>
-  <button onclick="addText()">＋ Add</button>
- </div>
+<div class="preview" id="preview">
+<div class="placeholder">🎬<br>SELECT VIDEO</div>
 </div>
 
-<input id="videoFile" type="file" accept="video/*" hidden onchange="loadVideo(event)">
-<input id="audioFile" type="file" accept="audio/*" hidden onchange="loadAudio(event)">
-
-<h3>▶ VIDEO PREVIEW</h3>
-<div class="preview">
- <video id="video" controls playsinline></video>
- <div id="textPreview"></div>
+<div class="controls">
+<button onclick="pickVideo()">＋ Add Video</button>
+<button onclick="play()">▶ Play</button>
+<button onclick="pause()">Ⅱ Pause</button>
+<button onclick="stopVideo()">■ Stop</button>
 </div>
 
-<div class="panel">
- <h3>✂️ VIDEO TOOLS</h3>
+<input type="file" id="file" accept="video/*" hidden>
+<input type="file" id="audioFile" accept="audio/*" hidden>
 
- <label>Playback Speed</label>
- <select id="speed" onchange="changeSpeed()">
-  <option value="0.25">0.25x</option>
-  <option value="0.5">0.5x</option>
-  <option value="1" selected>1x Normal</option>
-  <option value="1.5">1.5x</option>
-  <option value="2">2x</option>
- </select>
+<div class="timeline">
+<h3>EDITING TIMELINE</h3>
+<div class="track"><div class="trackname">VIDEO</div><div class="trackline" id="videoTrack">No Video</div></div>
+<div class="track"><div class="trackname">AUDIO</div><div class="trackline" id="audioTrack">＋ Music</div></div>
+<div class="track"><div class="trackname">TEXT</div><div class="trackline" id="textTrack">＋ Text</div></div>
+<div class="track"><div class="trackname">EFFECTS</div><div class="trackline" id="effectTrack">＋ Effects</div></div>
+</div>
 
- <p>Trim Start (seconds)</p>
- <input id="trimStart" type="number" value="0" min="0">
+<div class="toolbar">
+<div class="tool" onclick="pickVideo()"><b>🎬</b>Media</div>
+<div class="tool" onclick="addText()"><b>🔤</b>Text</div>
+<div class="tool" onclick="pickAudio()"><b>🎵</b>Audio</div>
+<div class="tool" onclick="trimPanel()"><b>✂️</b>Trim</div>
+<div class="tool" onclick="splitVideo()"><b>⛶</b>Split</div>
+<div class="tool" onclick="filters()"><b>✨</b>Effects</div>
+</div>
 
- <p>Trim End (seconds)</p>
- <input id="trimEnd" type="number" value="0" min="0">
-
- <div class="controls">
-  <button onclick="previewTrim()">Preview Trim</button>
-  <button onclick="splitVideo()">Split Marker</button>
- </div>
- <p id="status" class="small">Video load karne ke baad tools use karein.</p>
+<div class="panel" id="trimBox">
+<h3>✂️ VIDEO TRIM</h3>
+<p><label>Start Time (seconds)</label></p>
+<input id="start" type="number" min="0" value="0" step="0.1">
+<p><label>End Time (seconds)</label></p>
+<input id="end" type="number" min="0" value="0" step="0.1">
+<div class="controls">
+<button onclick="previewTrim()">Preview Trim</button>
+<button onclick="setStart()">Set Start Here</button>
+<button onclick="setEnd()">Set End Here</button>
+</div>
+<p class="small" id="trimStatus">Select a video first.</p>
 </div>
 
 <div class="panel">
- <h3>🎨 EFFECTS & COLOR</h3>
- <div class="controls">
-  <button onclick="setFilter('none')">Original</button>
-  <button onclick="setFilter('grayscale(1)')">B&W</button>
-  <button onclick="setFilter('sepia(1)')">Vintage</button>
-  <button onclick="setFilter('contrast(1.5)')">Contrast</button>
-  <button onclick="setFilter('saturate(1.8)')">Color</button>
- </div>
- <p class="small">Effects preview par dikhte hain.</p>
+<h3>🎨 COLOR & FILTERS</h3>
+<label>Brightness</label>
+<input id="brightness" type="range" min="50" max="150" value="100" oninput="colorChange()">
+<label>Contrast</label>
+<input id="contrast" type="range" min="50" max="150" value="100" oninput="colorChange()">
+<label>Saturation</label>
+<input id="saturation" type="range" min="0" max="200" value="100" oninput="colorChange()">
+<div class="toolbar">
+<button onclick="filter('none')">Normal</button>
+<button onclick="filter('grayscale(1)')">B&W</button>
+<button onclick="filter('sepia(1)')">Vintage</button>
+<button onclick="filter('contrast(1.5)')">Contrast</button>
+<button onclick="filter('saturate(1.8)')">Color Boost</button>
+</div>
 </div>
 
 <div class="panel">
- <h3>🔤 TEXT EDITOR</h3>
- <input id="textInput" type="text" placeholder="Apna text likhein">
- <div class="controls">
-  <button onclick="showText()">Add Text</button>
-  <button onclick="clearText()">Remove Text</button>
- </div>
- <p>Text Color</p>
- <input type="color" id="textColor" value="#ffffff" onchange="showText()">
- <p>Font Size</p>
- <input type="range" min="14" max="60" value="25" id="fontSize" oninput="showText()">
+<h3>🔤 ADD TEXT</h3>
+<input id="textInput" type="text" placeholder="Write your text">
+<button onclick="addText()">Add Text</button>
+<button onclick="clearText()">Remove</button>
 </div>
 
 <div class="panel">
- <h3>🎬 MULTI TRACK TIMELINE</h3>
- <div class="track">
-  <div class="track-name">VIDEO</div>
-  <div class="track-line" id="videoTrack">Video clips yahan</div>
- </div>
- <div class="track">
-  <div class="track-name">AUDIO</div>
-  <div class="track-line" id="audioTrack">Audio clips yahan</div>
- </div>
- <div class="track">
-  <div class="track-name">TEXT</div>
-  <div class="track-line" id="textTrack">Text layers yahan</div>
- </div>
- <div class="track">
-  <div class="track-name">EFFECTS</div>
-  <div class="track-line" id="effectTrack">Effects yahan</div>
- </div>
- <p class="small">Alag-alag track rows ka basic layout. Advanced multi-clip editing abhi add karna baaki hai.</p>
+<h3>🎵 ADD MUSIC</h3>
+<button onclick="pickAudio()">Select Audio</button>
+<audio id="audio" controls style="width:100%;margin-top:10px"></audio>
 </div>
 
 <div class="panel">
- <h3>📤 EXPORT</h3>
- <div class="controls">
-  <button onclick="downloadVideo()">Download Original Video</button>
- </div>
- <p class="small">Yeh abhi original video download karta hai. Edited video rendering, trim/split export aur watermark options ke liye video processing engine add karna hoga.</p>
+<h3>⚡ PLAYBACK SPEED</h3>
+<select id="speed" onchange="changeSpeed()">
+<option value="0.5">0.5x</option>
+<option value="1" selected>1x</option>
+<option value="1.5">1.5x</option>
+<option value="2">2x</option>
+</select>
 </div>
 
-</div>
-
-<footer>AASU VIDEO EDITOR PRO © 2026</footer>
+<p class="small" id="status">Ready to edit.</p>
+</main>
 
 <script>
-const video=document.getElementById('video');
+let video=null;
 let videoURL=null;
 let audioURL=null;
+let trimEndTimer=null;
 
-function loadVideo(event){
- const file=event.target.files[0];
+const $=id=>document.getElementById(id);
+
+function pickVideo(){$('file').click()}
+function pickAudio(){$('audioFile').click()}
+
+$('file').addEventListener('change',function(e){
+ const file=e.target.files[0];
  if(!file)return;
  if(videoURL)URL.revokeObjectURL(videoURL);
  videoURL=URL.createObjectURL(file);
+ $('preview').innerHTML='<video id="player" controls playsinline></video>';
+ video=$('player');
  video.src=videoURL;
- document.getElementById('videoTrack').textContent=file.name;
- document.getElementById('status').textContent='Video loaded successfully!';
+ $('videoTrack').innerHTML='<span class="clip">'+escapeHTML(file.name)+'</span>';
+ $('status').textContent='Video loaded successfully!';
  video.onloadedmetadata=()=>{
-  document.getElementById('trimEnd').value=video.duration.toFixed(1);
+  $('end').value=video.duration.toFixed(2);
+  $('trimStatus').textContent='Video duration: '+video.duration.toFixed(2)+' seconds';
  };
-}
+ e.target.value='';
+});
 
-function loadAudio(event){
- const file=event.target.files[0];
+$('audioFile').addEventListener('change',function(e){
+ const file=e.target.files[0];
  if(!file)return;
  if(audioURL)URL.revokeObjectURL(audioURL);
  audioURL=URL.createObjectURL(file);
- const audio=new Audio(audioURL);
- audio.controls=true;
- audio.style.display='block';
- audio.style.width='100%';
- const old=document.getElementById('audioPlayer');
- if(old)old.remove();
- audio.id='audioPlayer';
- document.getElementById('audioTrack').textContent=file.name;
- document.querySelector('.panel').appendChild(audio);
+ $('audio').src=audioURL;
+ $('audioTrack').textContent=file.name;
+ $('status').textContent='Audio added!';
+ e.target.value='';
+});
+
+function escapeHTML(s){
+ return s.replace(/[&<>"']/g,c=>({
+ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+ }[c]));
 }
 
-function changeSpeed(){
- video.playbackRate=Number(document.getElementById('speed').value);
+function play(){
+ if(video)video.play();
+ else alert('Pehle video select karein');
 }
-
+function pause(){if(video)video.pause()}
+function stopVideo(){
+ if(video){video.pause();video.currentTime=0}
+}
+function setStart(){
+ if(video)$('start').value=video.currentTime.toFixed(2);
+}
+function setEnd(){
+ if(video)$('end').value=video.currentTime.toFixed(2);
+}
 function previewTrim(){
- const start=Number(document.getElementById('trimStart').value);
- const end=Number(document.getElementById('trimEnd').value);
- if(!video.src){alert('Pehle video add karein');return;}
- if(start<0 || end<=start || end>video.duration){
-  alert('Trim time check karein');return;
+ if(!video)return alert('Pehle video select karein');
+ const s=Number($('start').value);
+ const e=Number($('end').value);
+ if(s<0||e<=s||e>video.duration){
+  alert('Sahi Start aur End time dalein');return;
  }
- video.currentTime=start;
+ video.ontimeupdate=null;
+ video.currentTime=s;
  video.play();
- video.ontimeupdate=function(){
-  if(video.currentTime>=end){
+ video.ontimeupdate=()=>{
+  if(video.currentTime>=e){
    video.pause();
    video.ontimeupdate=null;
   }
  };
- document.getElementById('status').textContent='Trim preview chal raha hai.';
+ $('trimStatus').textContent='Trim preview: '+s+'s to '+e+'s';
 }
-
 function splitVideo(){
- if(!video.src){alert('Pehle video add karein');return;}
- document.getElementById('status').textContent=
- 'Split marker: '+video.currentTime.toFixed(2)+' seconds';
+ if(!video)return alert('Pehle video select karein');
+ const t=video.currentTime.toFixed(2);
+ $('videoTrack').innerHTML+='<span class="clip">✂ Split '+t+'s</span>';
+ $('status').textContent='Split marker added at '+t+' seconds';
 }
-
-function setFilter(filter){
- video.style.filter=filter;
- document.getElementById('effectTrack').textContent=filter;
-}
-
-function showText(){
- const t=document.getElementById('textPreview');
- t.textContent=document.getElementById('textInput').value;
- t.style.color=document.getElementById('textColor').value;
- t.style.fontSize=document.getElementById('fontSize').value+'px';
- document.getElementById('textTrack').textContent=t.textContent||'Text layers yahan';
-}
-
-function clearText(){
- document.getElementById('textPreview').textContent='';
- document.getElementById('textInput').value='';
- document.getElementById('textTrack').textContent='Text layers yahan';
-}
-
 function addText(){
- document.getElementById('textInput').focus();
+ const value=$('textInput').value.trim();
+ if(!value)return alert('Pehle text likhein');
+ $('textTrack').innerHTML='<span class="clip">'+escapeHTML(value)+'</span>';
+ $('status').textContent='Text track added';
 }
-
-function addLayer(){
- alert('Layer tools ka advanced feature agle update mein add hoga.');
+function clearText(){
+ $('textInput').value='';
+ $('textTrack').textContent='＋ Text';
 }
-
-function downloadVideo(){
- if(!videoURL){alert('Pehle video add karein');return;}
+function filter(f){
+ if(!video)return alert('Pehle video select karein');
+ video.style.filter=f;
+ $('effectTrack').textContent=f;
+}
+function colorChange(){
+ if(!video)return;
+ video.style.filter=
+ 'brightness('+$('brightness').value+'%) '+
+ 'contrast('+$('contrast').value+'%) '+
+ 'saturate('+$('saturation').value+'%)';
+ $('effectTrack').textContent='Color grading';
+}
+function changeSpeed(){
+ if(video)video.playbackRate=Number($('speed').value);
+}
+function trimPanel(){
+ $('trimBox').scrollIntoView({behavior:'smooth'});
+}
+function filters(){
+ document.querySelector('.panel:nth-of-type(2)').scrollIntoView({behavior:'smooth'});
+}
+function downloadOriginal(){
+ if(!videoURL)return alert('Pehle video select karein');
  const a=document.createElement('a');
  a.href=videoURL;
  a.download='AASU-VIDEO.mp4';
  a.click();
 }
 </script>
-
 </body>
 </html>
